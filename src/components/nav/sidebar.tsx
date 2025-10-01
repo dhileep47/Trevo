@@ -26,8 +26,8 @@ export function Sidebar() {
 
   const routes: Route[] = [
     { icon: LayoutDashboard, href: "/dashboard", label: "Dashboard" },
-    { icon: LineChart, href: "/portfolio", label: "Portfolio" },
-    { icon: Users, href: "/admin", label: "Admin Panel", adminOnly: true },
+    { icon: LineChart, href: "/portfolio", label: "Invest" },
+    { icon: Users, href: "/admin", label: "Admin", adminOnly: true },
     // { icon: Settings, href: "/settings", label: "Settings" },
   ];
 
@@ -80,7 +80,7 @@ export function MobileBottomNav() {
 
   const routes: Route[] = [
     { icon: LayoutDashboard, href: "/dashboard", label: "Dashboard" },
-    { icon: LineChart, href: "/portfolio", label: "Portfolio" },
+    { icon: LineChart, href: "/portfolio", label: "Invest" },
     { icon: Users, href: "/admin", label: "Admin", adminOnly: true },
     // { icon: Settings, href: "/settings", label: "Settings" },
   ];

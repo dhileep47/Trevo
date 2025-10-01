@@ -46,7 +46,7 @@ export function Navbar() {
       {/* Main Navbar */}
       <div className="flex h-16 items-center px-4">
         <Link href="/dashboard" className="text-xl font-bold">
-          Investment Portfolio
+          Trevo
         </Link>
         <div className="ml-auto flex items-center space-x-4">
           <ModeToggle />

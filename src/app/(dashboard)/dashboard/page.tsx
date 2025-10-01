@@ -51,45 +51,18 @@ export default function DashboardPage() {
       setIsRecModalOpen(false);
     } catch (error) {
       console.error("Error adding recommendation:", error);
-      const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error occurred";
       alert(`Error: ${errorMessage}`);
       throw error;
     }
   };
 
   return (
-    <div className="space-y-8">
+    <div className="">
       {/* SaaS-Style Header */}
-      <div className="relative">
-        <div className="flex items-center justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center space-x-2">
-              <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
-                <div className="h-4 w-4 rounded-full bg-white/20"></div>
-              </div>
-              <div>
-                <h1 className="text-2xl font-semibold tracking-tight">Portfolio Overview</h1>
-                <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                  <span className="inline-block w-2 h-2 rounded-full bg-green-500"></span>
-                  <span>Live data • Last updated {new Date().toLocaleTimeString()}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="flex items-center space-x-3">
-            <div className="hidden md:flex items-center space-x-2 text-sm">
-              <div className="px-3 py-1 rounded-full bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400">
-                <span className="font-medium">{portfolioStats?.items?.length || 0} Active</span>
-              </div>
-              <div className={`px-3 py-1 rounded-full ${portfolioStats?.percentageGain > 0 ? 'bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400' : 'bg-red-100 text-red-700 dark:bg-red-900/20 dark:text-red-400'}`}>
-                <span className="font-medium">{portfolioStats?.percentageGain > 0 ? '+' : ''}{portfolioStats?.percentageGain?.toFixed(1) || '0'}%</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="relative"></div>
+      <div className="hidden lg:grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
@@ -155,7 +128,7 @@ export default function DashboardPage() {
               <DialogTrigger asChild>
                 <Button>
                   <Plus className="mr-2 h-4 w-4" />
-                  Add Recommendation
+                  Add
                 </Button>
               </DialogTrigger>
               <DialogContent>
@@ -170,6 +143,25 @@ export default function DashboardPage() {
 
         <RecommendationsList />
       </div>
+
+      {/* Mobile floating button for adding recommendations */}
+      {isAdmin && (
+        <div className="md:hidden fixed bottom-16 right-4 z-40">
+          <Dialog open={isRecModalOpen} onOpenChange={setIsRecModalOpen}>
+            <DialogTrigger asChild>
+              <Button size="lg" className="rounded-full h-14 w-14 shadow-lg">
+                <Plus className="h-6 w-6" />
+              </Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Add New Recommendation</DialogTitle>
+              </DialogHeader>
+              <RecommendationForm onSubmit={addRecommendation} />
+            </DialogContent>
+          </Dialog>
+        </div>
+      )}
     </div>
   );
 }

@@ -12,8 +12,8 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "Investment Portfolio Dashboard",
-  description: "Track your investments and get expert recommendations",
+  title: "Trevo - Track + Invest + Grow",
+  description: "Track your investments in real-time, get expert recommendations, and grow your wealth with intelligent portfolio insights.",
 };
 
 export default function RootLayout({

@@ -49,7 +49,9 @@ export default function PortfolioPage() {
       });
       if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(`Failed to delete investment: ${response.status} ${errorText}`);
+        throw new Error(
+          `Failed to delete investment: ${response.status} ${errorText}`
+        );
       }
     },
     onSuccess: () => {
@@ -58,7 +60,11 @@ export default function PortfolioPage() {
     },
     onError: (error: unknown) => {
       console.error("Error deleting investment:", error);
-      alert(`Failed to delete investment: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      alert(
+        `Failed to delete investment: ${
+          error instanceof Error ? error.message : "Unknown error"
+        }`
+      );
     },
   });
 
@@ -73,11 +79,9 @@ export default function PortfolioPage() {
                 <div className="h-4 w-4 rounded-full bg-white/20"></div>
               </div>
               <div>
-                <h1 className="text-2xl font-semibold tracking-tight">Investment Portfolio</h1>
-                <div className="flex items-center space-x-2 text-sm text-muted-foreground">
-                  <span className="inline-block w-2 h-2 rounded-full bg-blue-500"></span>
-                  <span>Real-time tracking • Auto-sync enabled</span>
-                </div>
+                <h1 className="text-2xl font-semibold tracking-tight">
+                  Investment Portfolio
+                </h1>
               </div>
             </div>
           </div>
@@ -86,14 +90,16 @@ export default function PortfolioPage() {
               <DialogTrigger asChild>
                 <Button className="btn-gradient">
                   <Plus className="mr-2 h-4 w-4" />
-                  New Investment
+                  Add
                 </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>Add New Investment</DialogTitle>
                 </DialogHeader>
-                <InvestmentForm onSubmit={(data) => addInvestmentMutation.mutate(data)} />
+                <InvestmentForm
+                  onSubmit={(data) => addInvestmentMutation.mutate(data)}
+                />
               </DialogContent>
             </Dialog>
           </div>
@@ -101,6 +107,25 @@ export default function PortfolioPage() {
       </div>
 
       <PortfolioList onDelete={(id) => deleteInvestmentMutation.mutate(id)} />
+
+      {/* Mobile floating button for adding investment */}
+      <div className="md:hidden fixed bottom-16 right-4 z-40">
+        <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+          <DialogTrigger asChild>
+            <Button size="lg" className="rounded-full h-14 w-14 shadow-lg">
+              <Plus className="h-6 w-6" />
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Add New Investment</DialogTitle>
+            </DialogHeader>
+            <InvestmentForm
+              onSubmit={(data) => addInvestmentMutation.mutate(data)}
+            />
+          </DialogContent>
+        </Dialog>
+      </div>
     </div>
   );
 }

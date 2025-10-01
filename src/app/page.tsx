@@ -31,65 +31,28 @@ export default function Home() {
 
               <div className="space-y-6">
                 <h1 className="text-5xl md:text-6xl font-bold text-gray-900 dark:text-white leading-tight">
-                  Smart Portfolio
                   <span className="block bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                    Tracking
+                    Trevo
                   </span>
                 </h1>
                 <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
-                  Monitor your investments in real-time, get AI-powered recommendations,
-                  and optimize your portfolio performance with our advanced analytics.
+                  Track + Invest + Grow your wealth with intelligent portfolio insights,
+                  expert recommendations, and real-time market tracking.
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+              <div className="flex flex-col  gap-4 justify-center items-center">
                 <SignInButton mode="modal">
-                  <Button size="lg" className="btn-gradient h-14 px-8 text-lg font-semibold rounded-xl">
+                  <Button
+                    size="lg"
+                    className="btn-gradient h-14 px-8 text-lg font-semibold rounded-xl"
+                  >
                     Start Tracking Now
                   </Button>
                 </SignInButton>
                 <div className="flex items-center space-x-2 text-sm text-gray-500 dark:text-gray-400">
                   <span className="inline-block w-2 h-2 rounded-full bg-green-500"></span>
-                  <span>Free to start • No credit card required</span>
-                </div>
-              </div>
-
-              {/* Feature highlights */}
-              <div className="grid md:grid-cols-3 gap-8 mt-16">
-                <div className="glass-card rounded-2xl p-6 text-left">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center mb-4">
-                    <div className="w-6 h-6 rounded-full bg-white/20" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                    Real-time Tracking
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-400">
-                    Monitor your investments with live price updates and instant notifications.
-                  </p>
-                </div>
-
-                <div className="glass-card rounded-2xl p-6 text-left">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center mb-4">
-                    <div className="w-6 h-6 rounded-full bg-white/20" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                    AI Recommendations
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-400">
-                    Get intelligent investment suggestions based on market analysis and your goals.
-                  </p>
-                </div>
-
-                <div className="glass-card rounded-2xl p-6 text-left">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center mb-4">
-                    <div className="w-6 h-6 rounded-full bg-white/20" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                    Advanced Analytics
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-400">
-                    Deep insights into your portfolio performance with detailed charts and reports.
-                  </p>
+                  <span>Free to start</span>
                 </div>
               </div>
             </div>
