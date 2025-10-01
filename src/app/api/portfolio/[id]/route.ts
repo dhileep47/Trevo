@@ -4,8 +4,9 @@ import { supabase } from "@/lib/supabase/client";
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
+  const { id } = await params;
   const { userId } = await auth();
   if (!userId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -14,7 +15,7 @@ export async function DELETE(
   const { error } = await supabase
     .from("portfolio_items")
     .delete()
-    .eq("id", params.id)
+    .eq("id", id)
     .eq("user_id", userId); // Ensure user owns it
 
   if (error) {

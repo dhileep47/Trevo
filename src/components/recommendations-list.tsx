@@ -1,13 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { format } from "date-fns";
 import { StockCard } from "@/components/cards";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getStockPrice } from "@/lib/stock-price";
+import { Recommendation } from "@/types";
 
 export function RecommendationsList() {
   const { data: recommendations, isLoading } = useQuery({
     queryKey: ["recommendations"],
-    queryFn: async () => {
+    queryFn: async (): Promise<Recommendation[]> => {
       const response = await fetch("/api/recommendations");
       if (!response.ok) {
         throw new Error("Failed to fetch recommendations");
@@ -17,12 +16,12 @@ export function RecommendationsList() {
   });
 
   const { data: prices } = useQuery({
-    queryKey: ["prices", recommendations?.map((r: any) => r.ticker)],
-    queryFn: async () => {
+    queryKey: ["prices", recommendations?.map((r) => r.ticker)],
+    queryFn: async (): Promise<Record<string, number>> => {
       if (!recommendations) return {};
 
       const uniqueTickers = [
-        ...new Set(recommendations.map((r: any) => r.ticker)),
+        ...new Set(recommendations.map((r) => r.ticker)),
       ];
       const prices: Record<string, number> = {};
 
@@ -32,7 +31,7 @@ export function RecommendationsList() {
             const response = await fetch(`/api/stock-price?symbol=${ticker}`);
             if (response.ok) {
               const data = await response.json();
-              prices[ticker as string] = data.price;
+              prices[ticker] = data.price;
             }
           } catch (error) {
             console.error(`Failed to fetch price for ${ticker}:`, error);
@@ -68,7 +67,7 @@ export function RecommendationsList() {
 
   return (
     <div>
-      {recommendations || recommendations.length === 0 ? (
+      {!recommendations || recommendations.length === 0 ? (
         <div className="flex flex-col items-center justify-center h-64 text-center">
           <div className="space-y-4">
             <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
@@ -84,7 +83,7 @@ export function RecommendationsList() {
         </div>
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {recommendations.map((recommendation: any) => (
+          {recommendations.map((recommendation) => (
             <StockCard
               key={recommendation.id}
               ticker={recommendation.ticker}

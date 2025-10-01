@@ -1,14 +1,12 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useIsAdmin } from "@/hooks/use-role";
 import { PortfolioItemCard } from "@/components/cards";
 import { Skeleton } from "@/components/ui/skeleton";
-import { calculatePortfolioStats } from "@/lib/portfolio";
 
-export function PortfolioList({ onDelete }: { onDelete?: (id: string) => void } = {}) {
-  const { isAdmin } = useIsAdmin();
-
+export function PortfolioList({
+  onDelete,
+}: { onDelete?: (id: string) => void } = {}) {
   const { data: portfolio, isLoading } = useQuery({
     queryKey: ["portfolio"],
     queryFn: async () => {
@@ -107,7 +105,8 @@ export function PortfolioList({ onDelete }: { onDelete?: (id: string) => void } 
             <div>
               <h3 className="text-xl font-semibold mb-2">No investments yet</h3>
               <p className="text-muted-foreground">
-                Start tracking your investments here. Add your first portfolio item to begin.
+                Start tracking your investments here. Add your first portfolio
+                item to begin.
               </p>
             </div>
           </div>

@@ -3,18 +3,7 @@ import { clerkMiddleware } from "@clerk/nextjs/server";
 const publicPaths = ["/", "/sign-in", "/sign-up"];
 const ignoredPaths = ["/api/webhook"];
 
-const middleware = clerkMiddleware({
-  beforeAuth: (req) => {
-    const url = new URL(req.url);
-    if (
-      publicPaths.includes(url.pathname) ||
-      ignoredPaths.includes(url.pathname)
-    ) {
-      return new Response(null, { status: 200 });
-    }
-    return null;
-  },
-});
+const middleware = clerkMiddleware();
 
 export default middleware;
 

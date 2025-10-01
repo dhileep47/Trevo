@@ -102,7 +102,6 @@ export function PortfolioItemCard({
   quantity,
   buyPrice,
   currentPrice,
-  buyDate,
   suggestions,
   onDelete,
 }: PortfolioItemCardProps) {
@@ -112,17 +111,6 @@ export function PortfolioItemCard({
   const percentageGain = (totalGain / totalCost) * 100;
   const isPositive = totalGain >= 0;
   const latestSuggestion = suggestions?.[0];
-
-  const getSuggestionColor = (suggestion: string) => {
-    switch (suggestion) {
-      case "BUY":
-        return "text-green-600";
-      case "SELL":
-        return "text-red-600";
-      default:
-        return "text-yellow-600";
-    }
-  };
 
   const getSuggestionBg = (suggestion: string) => {
     switch (suggestion) {

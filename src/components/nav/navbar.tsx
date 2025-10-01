@@ -5,7 +5,6 @@ import { UserButton } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
 import { ModeToggle } from "@/components/mode-toggle";
 import { MarketTicker } from "@/components/market-ticker";
-import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 
 export function Navbar() {

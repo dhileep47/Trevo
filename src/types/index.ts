@@ -6,12 +6,12 @@ export interface Recommendation {
   id: string;
   ticker: string;
   name: string;
-  assetType: "STOCK" | "MUTUAL_FUND";
-  recommendedPrice: number;
-  recommendedAt: string;
+  asset_type: "STOCK" | "MUTUAL_FUND";
+  recommended_price: number;
+  recommended_at: string;
   notes?: string;
-  createdBy: string;
-  createdAt: string;
+  created_by: string;
+  created_at: string;
 }
 
 export interface PortfolioItem {

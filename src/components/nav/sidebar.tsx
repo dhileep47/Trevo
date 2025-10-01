@@ -2,12 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  LineChart,
-  Settings,
-  Users,
-} from "lucide-react";
+import { LayoutDashboard, LineChart, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useIsAdmin } from "@/hooks/use-role";
@@ -101,9 +96,7 @@ export function MobileBottomNav() {
                 size="sm"
                 className={cn(
                   "flex flex-col h-12 w-full gap-1 px-1 py-1",
-                  isActive
-                    ? "text-primary"
-                    : "text-muted-foreground"
+                  isActive ? "text-primary" : "text-muted-foreground"
                 )}
               >
                 <Icon className="h-5 w-5" />

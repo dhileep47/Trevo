@@ -42,6 +42,13 @@ export function RecommendationForm({ onSubmit }: RecommendationFormProps) {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
+    defaultValues: {
+      ticker: "",
+      name: "",
+      assetType: "STOCK",
+      recommendedPrice: 0,
+      notes: "",
+    },
   });
 
   const handleSubmit = async (data: z.infer<typeof formSchema>) => {

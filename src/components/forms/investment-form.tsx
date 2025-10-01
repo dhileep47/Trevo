@@ -27,8 +27,8 @@ const formSchema = z.object({
   ticker: z.string().min(1, "Ticker is required"),
   quantity: z.number().min(1, "Quantity must be at least 1"),
   buyPrice: z.number().min(0.01, "Buy price must be greater than 0"),
-  buyDate: z.date({
-    required_error: "Buy date is required",
+  buyDate: z.date().min(new Date("1900-01-01"), {
+    message: "Buy date is required",
   }),
   notes: z.string().optional(),
 });
@@ -46,7 +46,7 @@ export function InvestmentForm({
       ticker: "",
       quantity: 1,
       buyPrice: 0,
-      buyDate: undefined,
+      buyDate: new Date(),
       notes: "",
     },
   });
