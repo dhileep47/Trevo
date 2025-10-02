@@ -59,7 +59,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="">
+    <div className="md:space-y-4">
       {/* SaaS-Style Header */}
       <div className="relative"></div>
       <div className="hidden lg:grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -123,22 +123,25 @@ export default function DashboardPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-2xl font-bold tracking-tight">Recommendations</h3>
-          {isAdmin && (
-            <Dialog open={isRecModalOpen} onOpenChange={setIsRecModalOpen}>
-              <DialogTrigger asChild>
-                <Button>
-                  <Plus className="mr-2 h-4 w-4" />
-                  Add
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Add New Recommendation</DialogTitle>
-                </DialogHeader>
-                <RecommendationForm onSubmit={addRecommendation} />
-              </DialogContent>
-            </Dialog>
-          )}
+          {/* hide this on mobile */}
+          <div className="hidden md:block">
+            {isAdmin && (
+              <Dialog open={isRecModalOpen} onOpenChange={setIsRecModalOpen}>
+                <DialogTrigger asChild>
+                  <Button>
+                    <Plus className="mr-2 h-4 w-4" />
+                    Add
+                  </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Add New Recommendation</DialogTitle>
+                  </DialogHeader>
+                  <RecommendationForm onSubmit={addRecommendation} />
+                </DialogContent>
+              </Dialog>
+            )}
+          </div>
         </div>
 
         <RecommendationsList />
@@ -146,7 +149,7 @@ export default function DashboardPage() {
 
       {/* Mobile floating button for adding recommendations */}
       {isAdmin && (
-        <div className="md:hidden fixed bottom-16 right-4 z-40">
+        <div className="md:hidden fixed bottom-20 right-4 z-40">
           <Dialog open={isRecModalOpen} onOpenChange={setIsRecModalOpen}>
             <DialogTrigger asChild>
               <Button size="lg" className="rounded-full h-14 w-14 shadow-lg">

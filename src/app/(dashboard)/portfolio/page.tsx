@@ -69,12 +69,12 @@ export default function PortfolioPage() {
   });
 
   return (
-    <div className="space-y-8">
+    <div className="md:space-y-8">
       {/* SaaS-Style Header */}
-      <div className="relative">
+      <div className="relative space-y-4">
         <div className="flex items-center justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center space-x-3">
+          <div className="space-y-4">
+            <div className="flex items-center space-x-1 ">
               <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center">
                 <div className="h-4 w-4 rounded-full bg-white/20"></div>
               </div>
@@ -85,7 +85,7 @@ export default function PortfolioPage() {
               </div>
             </div>
           </div>
-          <div className="flex items-center space-x-3">
+          <div className="hidden md:flex items-center space-x-3">
             <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
               <DialogTrigger asChild>
                 <Button className="btn-gradient">
@@ -104,12 +104,12 @@ export default function PortfolioPage() {
             </Dialog>
           </div>
         </div>
+      <PortfolioList onDelete={(id) => deleteInvestmentMutation.mutate(id)} />
       </div>
 
-      <PortfolioList onDelete={(id) => deleteInvestmentMutation.mutate(id)} />
 
       {/* Mobile floating button for adding investment */}
-      <div className="md:hidden fixed bottom-16 right-4 z-40">
+      <div className="md:hidden fixed bottom-20 right-4 z-40">
         <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
           <DialogTrigger asChild>
             <Button size="lg" className="rounded-full h-14 w-14 shadow-lg">
