@@ -25,28 +25,62 @@ import {
 } from "@/components/ui/alert-dialog";
 
 interface StockCardProps {
+  id: string;
   ticker: string;
   name: string;
   currentPrice: number;
   previousPrice: number;
   lastUpdated: Date;
+  onDelete?: (id: string) => void;
 }
 
 export function StockCard({
+  id,
   ticker,
   name,
   currentPrice,
   previousPrice,
   lastUpdated,
+  onDelete,
 }: StockCardProps) {
   const priceChange = currentPrice - previousPrice;
   const percentageChange = (priceChange / previousPrice) * 100;
   const isPositive = priceChange >= 0;
 
+  const handleDeleteConfirm = () => {
+    onDelete?.(id);
+  };
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-xl">{ticker}</CardTitle>
+        <CardTitle className="flex items-center justify-between text-xl">
+          <span>{ticker}</span>
+          {onDelete && (
+            <div className="flex justify-end">
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Trash2 className="h-4 w-4 text-destructive cursor-pointer hover:text-destructive/80" />
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will permanently delete the recommendation for {ticker}.
+                      This action cannot be undone.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDeleteConfirm}>
+                      Delete
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          )}
+        </CardTitle>
         <CardDescription>{name}</CardDescription>
       </CardHeader>
       <CardContent>

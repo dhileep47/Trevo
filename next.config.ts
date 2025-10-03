@@ -3,9 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Production optimizations
   output: 'standalone', // For containerized deployments
-  experimental: {
-    optimizePackageImports: ['lucide-react', '@tanstack/react-query'],
-  },
 
   // Image optimization
   images: {

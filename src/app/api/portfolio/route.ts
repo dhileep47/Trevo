@@ -32,13 +32,14 @@ export async function POST(req: Request) {
   }
 
   const body = await req.json();
-  const { ticker, buyDate, buyPrice, quantity, notes } = body;
+  const { ticker, assetType = "STOCK", buyDate, buyPrice, quantity, notes } = body;
 
   const { data, error } = await supabase
     .from("portfolio_items")
     .insert({
       user_id: userId,
       ticker,
+      asset_type: assetType,
       buy_date: buyDate,
       buy_price: buyPrice,
       quantity,

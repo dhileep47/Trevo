@@ -17,6 +17,13 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -25,6 +32,10 @@ import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
   ticker: z.string().min(1, "Ticker is required"),
+  assetType: z.string().refine(
+    (val) => val === "STOCK" || val === "MUTUAL_FUND",
+    { message: "Asset type is required" }
+  ),
   quantity: z.number().min(1, "Quantity must be at least 1"),
   buyPrice: z.number().min(0.01, "Buy price must be greater than 0"),
   buyDate: z.date().min(new Date("1900-01-01"), {
@@ -44,6 +55,7 @@ export function InvestmentForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
       ticker: "",
+      assetType: "STOCK",
       quantity: 1,
       buyPrice: 0,
       buyDate: new Date(),
@@ -79,6 +91,28 @@ export function InvestmentForm({
               <FormDescription>
                 Enter the stock or mutual fund ticker symbol
               </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name="assetType"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Asset Type</FormLabel>
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select asset type" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="STOCK">Stock</SelectItem>
+                  <SelectItem value="MUTUAL_FUND">Mutual Fund</SelectItem>
+                </SelectContent>
+              </Select>
               <FormMessage />
             </FormItem>
           )}

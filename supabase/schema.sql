@@ -44,6 +44,7 @@ CREATE TABLE portfolio_items (
   id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
   user_id TEXT NOT NULL, -- Clerk user_id
   ticker TEXT NOT NULL,
+  asset_type TEXT NOT NULL DEFAULT 'STOCK' CHECK (asset_type IN ('STOCK', 'MUTUAL_FUND')),
   buy_date DATE NOT NULL,
   buy_price DECIMAL NOT NULL,
   quantity INTEGER NOT NULL,

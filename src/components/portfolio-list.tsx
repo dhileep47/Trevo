@@ -3,6 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { PortfolioItemCard } from "@/components/cards";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { TrendingUp, Building2 } from "lucide-react";
 
 export function PortfolioList({
   onDelete,
@@ -29,6 +31,12 @@ export function PortfolioList({
     },
     enabled: !!portfolio,
   });
+
+  const stocks = stats?.items?.filter((item: any) => item.asset_type === "STOCK") || [];
+  const mutualFunds = stats?.items?.filter((item: any) => item.asset_type === "MUTUAL_FUND") || [];
+
+  const hasStocks = stocks.length > 0;
+  const hasMutualFunds = mutualFunds.length > 0;
 
   if (isLoading) {
     return (
@@ -112,22 +120,187 @@ export function PortfolioList({
           </div>
         </div>
       ) : (
-        <div className=" grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {stats?.items.map((item: any) => (
-            <PortfolioItemCard
-              key={item.id}
-              id={item.id}
-              ticker={item.ticker}
-              name={item.name || item.ticker}
-              quantity={item.quantity}
-              buyPrice={item.buyPrice}
-              currentPrice={item.currentPrice}
-              buyDate={new Date(item.buyDate)}
-              suggestions={item.suggestions}
-              onDelete={onDelete}
-            />
-          ))}
-        </div>
+        <>
+          {/* Desktop: Side-by-side grid layout */}
+          <div className="hidden lg:grid lg:grid-cols-2 lg:gap-12">
+            {/* Stocks Section */}
+            {hasStocks && (
+              <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+                      <TrendingUp className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-2xl font-bold tracking-tight">Stocks</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {stocks.length} investment{stocks.length !== 1 ? 's' : ''}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="hidden md:flex items-center space-x-2 text-sm">
+                    <div className="px-3 py-1 rounded-full bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400">
+                      <span className="font-medium">Portfolio</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 grid-cols-1 xl:grid-cols-2">
+                  {stocks.map((item: any) => (
+                    <PortfolioItemCard
+                      key={item.id}
+                      id={item.id}
+                      ticker={item.ticker}
+                      name={item.name || item.ticker}
+                      quantity={item.quantity}
+                      buyPrice={item.buyPrice}
+                      currentPrice={item.currentPrice}
+                      buyDate={new Date(item.buyDate)}
+                      suggestions={item.suggestions}
+                      onDelete={onDelete}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Mutual Funds Section */}
+            {hasMutualFunds && (
+              <div className="space-y-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center">
+                      <Building2 className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-2xl font-bold tracking-tight">Mutual Funds</h3>
+                      <p className="text-sm text-muted-foreground">
+                        {mutualFunds.length} investment{mutualFunds.length !== 1 ? 's' : ''}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="hidden md:flex items-center space-x-2 text-sm">
+                    <div className="px-3 py-1 rounded-full bg-purple-100 text-purple-700 dark:bg-purple-900/20 dark:text-purple-400">
+                      <span className="font-medium">Investments</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 grid-cols-1 xl:grid-cols-2">
+                  {mutualFunds.map((item: any) => (
+                    <PortfolioItemCard
+                      key={item.id}
+                      id={item.id}
+                      ticker={item.ticker}
+                      name={item.name || item.ticker}
+                      quantity={item.quantity}
+                      buyPrice={item.buyPrice}
+                      currentPrice={item.currentPrice}
+                      buyDate={new Date(item.buyDate)}
+                      suggestions={item.suggestions}
+                      onDelete={onDelete}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Handle case where only one section exists */}
+            {hasStocks && !hasMutualFunds && (
+              <div>
+                {/* Placeholder for empty column */}
+              </div>
+            )}
+            {!hasStocks && hasMutualFunds && (
+              <div>
+                {/* Placeholder for empty column */}
+              </div>
+            )}
+          </div>
+
+          {/* Mobile/Table: Accordion layout */}
+          <div className="lg:hidden space-y-4">
+            <Accordion type="single" collapsible className="w-full">
+              {/* Stocks Accordion */}
+              {hasStocks && (
+                <AccordionItem value="stocks">
+                  <AccordionTrigger className="text-left hover:no-underline">
+                    <div className="flex items-center space-x-3 flex-1">
+                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center">
+                        <TrendingUp className="h-4 w-4 text-white" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold">Stocks</h3>
+                        <p className="text-sm text-muted-foreground">
+                          {stocks.length} investment{stocks.length !== 1 ? 's' : ''}
+                        </p>
+                      </div>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <div className="pt-4">
+                      <div className="grid gap-4">
+                        {stocks.map((item: any) => (
+                          <PortfolioItemCard
+                            key={item.id}
+                            id={item.id}
+                            ticker={item.ticker}
+                            name={item.name || item.ticker}
+                            quantity={item.quantity}
+                            buyPrice={item.buyPrice}
+                            currentPrice={item.currentPrice}
+                            buyDate={new Date(item.buyDate)}
+                            suggestions={item.suggestions}
+                            onDelete={onDelete}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              )}
+
+              {/* Mutual Funds Accordion */}
+              {hasMutualFunds && (
+                <AccordionItem value="mutual-funds">
+                  <AccordionTrigger className="text-left hover:no-underline">
+                    <div className="flex items-center space-x-3 flex-1">
+                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center">
+                        <Building2 className="h-4 w-4 text-white" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-semibold">Mutual Funds</h3>
+                        <p className="text-sm text-muted-foreground">
+                          {mutualFunds.length} investment{mutualFunds.length !== 1 ? 's' : ''}
+                        </p>
+                      </div>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <div className="pt-4">
+                      <div className="grid gap-4">
+                        {mutualFunds.map((item: any) => (
+                          <PortfolioItemCard
+                            key={item.id}
+                            id={item.id}
+                            ticker={item.ticker}
+                            name={item.name || item.ticker}
+                            quantity={item.quantity}
+                            buyPrice={item.buyPrice}
+                            currentPrice={item.currentPrice}
+                            buyDate={new Date(item.buyDate)}
+                            suggestions={item.suggestions}
+                            onDelete={onDelete}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              )}
+            </Accordion>
+          </div>
+        </>
       )}
     </div>
   );

@@ -21,6 +21,27 @@ export default function DashboardPage() {
   const queryClient = useQueryClient();
   const [isRecModalOpen, setIsRecModalOpen] = useState(false);
 
+  const deleteRecommendation = async (id: string) => {
+    try {
+      const response = await fetch(`/api/recommendations?id=${id}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to delete recommendation");
+      }
+
+      // Invalidate queries to refresh data
+      queryClient.invalidateQueries({ queryKey: ["recommendations"] });
+    } catch (error) {
+      console.error("Error deleting recommendation:", error);
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown error occurred";
+      alert(`Error deleting recommendation: ${errorMessage}`);
+    }
+  };
+
   const { data: portfolioStats } = useQuery({
     queryKey: ["portfolioStats"],
     queryFn: async () => {
@@ -144,7 +165,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <RecommendationsList />
+        <RecommendationsList onDelete={isAdmin ? deleteRecommendation : undefined} />
       </div>
 
       {/* Mobile floating button for adding recommendations */}
