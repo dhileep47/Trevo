@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { RecommendationForm } from "@/components/forms/recommendation-form";
 import { RecommendationsList } from "@/components/recommendations-list";
+import { MarketTicker } from "@/components/market-ticker";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function DashboardPage() {
@@ -81,6 +82,13 @@ export default function DashboardPage() {
 
   return (
     <div className="md:space-y-4">
+      {/* Market Indices Ticker - Desktop only */}
+      <Card className="hidden md:block p-4">
+        <div className="w-full overflow-hidden">
+          <MarketTicker />
+        </div>
+      </Card>
+
       {/* SaaS-Style Header */}
       <div className="relative"></div>
       <div className="hidden lg:grid gap-4 md:grid-cols-2 lg:grid-cols-4">
@@ -92,7 +100,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              ${portfolioStats?.totalValue?.toFixed(2) || "0.00"}
+              ₹{portfolioStats?.totalValue?.toFixed(2) || "0.00"}
             </div>
             <p className="text-xs text-muted-foreground">
               {portfolioStats?.percentageGain > 0 ? "+" : ""}
@@ -108,7 +116,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              ${portfolioStats?.totalGain?.toFixed(2) || "0.00"}
+              ₹{portfolioStats?.totalGain?.toFixed(2) || "0.00"}
             </div>
             <p className="text-xs text-muted-foreground">Since inception</p>
           </CardContent>

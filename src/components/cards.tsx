@@ -86,7 +86,7 @@ export function StockCard({
       <CardContent>
         <div className="flex justify-between">
           <div>
-            <p className="text-2xl font-bold">${currentPrice.toFixed(2)}</p>
+            <p className="text-2xl font-bold">₹{currentPrice.toFixed(2)}</p>
             <p
               className={`flex items-center text-sm ${
                 isPositive ? "text-green-600" : "text-red-600"
@@ -223,7 +223,7 @@ export function PortfolioItemCard({
           <div className="flex justify-between">
             <div>
               <p className="text-sm text-muted-foreground">Current Value</p>
-              <p className="text-xl font-bold">${totalValue.toFixed(2)}</p>
+              <p className="text-xl font-bold">₹{totalValue.toFixed(2)}</p>
             </div>
             <div className="text-right">
               <p className="text-sm text-muted-foreground">Quantity</p>
@@ -243,13 +243,13 @@ export function PortfolioItemCard({
                 ) : (
                   <ArrowDownRight className="mr-1 h-4 w-4" />
                 )}
-                ${Math.abs(totalGain).toFixed(2)} (
+                ₹{Math.abs(totalGain).toFixed(2)} (
                 {Math.abs(percentageGain).toFixed(2)}%)
               </p>
             </div>
             <div className="text-right">
               <p className="text-sm text-muted-foreground">Avg. Buy Price</p>
-              <p className="text-lg">${buyPrice?.toFixed(2)}</p>
+              <p className="text-lg">₹{buyPrice?.toFixed(2)}</p>
             </div>
           </div>
         </div>

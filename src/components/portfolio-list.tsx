@@ -75,7 +75,7 @@ export function PortfolioList({
             Total Value
           </div>
           <div className="text-2xl font-bold">
-            ${stats?.totalValue?.toFixed(2) || "0.00"}
+            ₹{stats?.totalValue?.toFixed(2) || "0.00"}
           </div>
         </div>
         <div className="rounded-lg border p-4">
@@ -83,7 +83,7 @@ export function PortfolioList({
             Total Cost
           </div>
           <div className="text-2xl font-bold">
-            ${stats?.totalCost?.toFixed(2) || "0.00"}
+            ₹{stats?.totalCost?.toFixed(2) || "0.00"}
           </div>
         </div>
         <div className="rounded-lg border p-4">
@@ -95,7 +95,7 @@ export function PortfolioList({
               (stats?.totalGain || 0) >= 0 ? "text-green-600" : "text-red-600"
             }`}
           >
-            ${stats?.totalGain?.toFixed(2) || "0.00"}
+            ₹{stats?.totalGain?.toFixed(2) || "0.00"}
             <span className="text-sm ml-1">
               ({stats?.percentageGain?.toFixed(2) || "0"}%)
             </span>

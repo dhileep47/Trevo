@@ -6,10 +6,100 @@ import { calculatePortfolioStats } from "@/lib/portfolio";
 import { getStockPrice } from "@/lib/stock-price";
 import { StockPrice } from "@/types";
 
-export async function GET() {
+// Helper function to get single user's portfolio
+async function getUserPortfolio(targetUserId: string) {
+  const { data: user, error: userError } = await supabase
+    .from("users")
+    .select("id, email")
+    .eq("id", targetUserId)
+    .single();
+
+  if (userError || !user) {
+    return null;
+  }
+
+  const { data: items, error: portfolioError } = await supabase
+    .from("portfolio_items")
+    .select("*")
+    .eq("user_id", targetUserId);
+
+  if (portfolioError) {
+    console.error(`Failed to fetch portfolio for user ${targetUserId}:`, portfolioError);
+    return null;
+  }
+
+  if (!items || items.length === 0) {
+    return {
+      userId: user.id,
+      userEmail: user.email,
+      items: [],
+    };
+  }
+
+  // Fetch suggestions for these portfolio items
+  const itemIds = items.map(item => item.id);
+  const { data: suggestions } = await supabase
+    .from("suggestions")
+    .select("*")
+    .in("portfolio_item_id", itemIds);
+
+  // Group suggestions by portfolio_item_id
+  const suggestionsByItem: Record<string, any[]> = {};
+  suggestions?.forEach(suggestion => {
+    if (!suggestionsByItem[suggestion.portfolio_item_id]) {
+      suggestionsByItem[suggestion.portfolio_item_id] = [];
+    }
+    suggestionsByItem[suggestion.portfolio_item_id].push({
+      suggestion: suggestion.suggestion,
+      message: suggestion.message,
+      createdAt: suggestion.created_at,
+    });
+  });
+
+  // Sort suggestions by createdAt descending (latest first)
+  Object.values(suggestionsByItem).forEach(suggestionList => {
+    suggestionList.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  });
+
+  // Attach suggestions to items and include current prices
+  const itemsWithSuggestionsAndPrices = await Promise.all(
+    items.map(async (item) => {
+      let currentPrice = item.buy_price; // fallback to buy price
+      try {
+        const priceData = await getStockPrice(item.ticker);
+        currentPrice = priceData.price;
+      } catch (error) {
+        console.error(`Failed to fetch price for ${item.ticker}:`, error);
+      }
+
+      return {
+        ...item,
+        suggestions: suggestionsByItem[item.id] || [],
+        currentPrice,
+      };
+    })
+  );
+
+  return {
+    userId: user.id,
+    userEmail: user.email,
+    items: itemsWithSuggestionsAndPrices,
+  };
+}
+
+export async function GET(request: Request) {
   const { userId } = await auth();
   if (!userId || !(await isAdmin())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const url = new URL(request.url);
+  const targetUserId = url.searchParams.get('userId');
+
+  // If specific user requested, return just that user's portfolio
+  if (targetUserId) {
+    const userPortfolio = await getUserPortfolio(targetUserId);
+    return NextResponse.json(userPortfolio);
   }
 
   // Fetch all users
@@ -63,7 +153,7 @@ export async function GET() {
       }
 
       // Fetch suggestions for these portfolio items
-      const itemIds = items.map(item => item.id);
+      const itemIds = items.map((item) => item.id);
       const { data: suggestions } = await supabase
         .from("suggestions")
         .select("*")
@@ -71,7 +161,7 @@ export async function GET() {
 
       // Group suggestions by portfolio_item_id
       const suggestionsByItem: Record<string, any[]> = {};
-      suggestions?.forEach(suggestion => {
+      suggestions?.forEach((suggestion) => {
         if (!suggestionsByItem[suggestion.portfolio_item_id]) {
           suggestionsByItem[suggestion.portfolio_item_id] = [];
         }
@@ -83,12 +173,15 @@ export async function GET() {
       });
 
       // Sort suggestions by createdAt descending (latest first)
-      Object.values(suggestionsByItem).forEach(suggestionList => {
-        suggestionList.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+      Object.values(suggestionsByItem).forEach((suggestionList) => {
+        suggestionList.sort(
+          (a, b) =>
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
       });
 
       // Attach suggestions to items
-      const itemsWithSuggestions = items.map(item => ({
+      const itemsWithSuggestions = items.map((item) => ({
         ...item,
         suggestions: suggestionsByItem[item.id] || [],
       }));
@@ -98,8 +191,10 @@ export async function GET() {
       return {
         userId: user.id,
         userEmail: user.email,
-        items: stats.items.map(item => {
-          const originalItem = itemsWithSuggestions.find(i => i.id === item.id);
+        items: stats.items.map((item) => {
+          const originalItem = itemsWithSuggestions.find(
+            (i) => i.id === item.id
+          );
           return {
             ...item,
             suggestions: originalItem?.suggestions || [],
