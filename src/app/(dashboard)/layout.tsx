@@ -33,11 +33,11 @@ export default function DashboardLayout({
   }, [userId]);
 
   return (
-    <div className="min-h-screen">
+    <div className="h-screen flex flex-col">
       <Navbar />
-      <div className="flex h-[calc(100vh-4rem)] pt-16">
+      <div className="flex flex-1 pt-16 min-h-0">
         <Sidebar />
-        <main className="flex-1 overflow-y-auto p-6 pb-16 md:pb-6">{children}</main>
+        <main className="flex-1 overflow-y-auto p-6 pb-16 md:pb-6 min-h-0">{children}</main>
       </div>
       <MobileBottomNav />
     </div>
