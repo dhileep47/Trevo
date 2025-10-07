@@ -24,11 +24,24 @@ export async function calculatePortfolioStats(
 
   // Calculate stats for each item
   const enrichedItems = items.map((item) => {
-    const currentPrice = prices[item.ticker]?.price || item.buyPrice;
-    const currentValue = currentPrice * item.quantity;
     const totalCost = item.buyPrice * item.quantity;
+
+    let currentPrice = item.buyPrice; // Default fallback
+    let hasValidPrice = false;
+
+    // First try to get real price
+    if (prices[item.ticker]?.price) {
+      currentPrice = prices[item.ticker].price;
+      hasValidPrice = true;
+    }
+
+    const currentValue = currentPrice * item.quantity;
     const unrealizedPL = currentValue - totalCost;
-    const percentageChange = (unrealizedPL / totalCost) * 100;
+
+    // Prevent division by zero or very small numbers
+    const percentageChange = totalCost > 0.01
+      ? (unrealizedPL / totalCost) * 100
+      : 0; // If buy price is essentially 0, no meaningful percentage change
 
     return {
       ...item,
@@ -36,26 +49,40 @@ export async function calculatePortfolioStats(
       currentValue,
       unrealizedPL,
       percentageChange,
+      hasValidPrice, // Add this to track if we have real price data
     };
   });
 
-  // Calculate portfolio totals
-  const totalValue = enrichedItems.reduce(
+  // Calculate portfolio totals, excluding items with invalid costs
+  const validItems = enrichedItems.filter(item => {
+    const totalCost = item.buyPrice * item.quantity;
+    return totalCost > 0.01;
+  });
+
+  const totalValue = validItems.reduce(
     (sum, item) => sum + item.currentValue,
     0
   );
-  const totalCost = enrichedItems.reduce(
+  const totalCost = validItems.reduce(
     (sum, item) => sum + item.buyPrice * item.quantity,
     0
   );
+
+  // Prevent division by zero in overall portfolio calculation
   const totalGain = totalValue - totalCost;
-  const percentageGain = (totalGain / totalCost) * 100;
+  const percentageGain = totalCost > 0.01
+    ? (totalGain / totalCost) * 100
+    : 0;
 
   return {
     totalValue,
     totalCost,
-    totalGain,
-    percentageGain,
-    items: enrichedItems,
+    totalGain: isNaN(totalGain) ? 0 : totalGain,
+    percentageGain: isNaN(percentageGain) ? 0 : percentageGain,
+    items: enrichedItems.map(item => ({
+      ...item,
+      unrealizedPL: isNaN(item.unrealizedPL) ? 0 : item.unrealizedPL,
+      percentageChange: isNaN(item.percentageChange) ? 0 : item.percentageChange,
+    })),
   };
 }

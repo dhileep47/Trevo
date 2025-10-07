@@ -9,14 +9,12 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const admin = await isAdmin();
-  const query = supabase.from("portfolio_items").select("*");
-
-  if (!admin) {
-    query.eq("user_id", userId);
-  }
-
-  const { data, error } = await query.order("created_at", { ascending: false });
+  // Always filter by user_id for security - admins shouldn't see all portfolios
+  const { data, error } = await supabase
+    .from("portfolio_items")
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: false });
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });

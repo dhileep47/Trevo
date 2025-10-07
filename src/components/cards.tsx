@@ -102,7 +102,78 @@ export function StockCard({
             </p>
           </div>
           <div className="text-right">
-            <p className="text-sm text-muted-foreground">Last updated</p>
+            <p className="text-sm text-muted-foreground">Live Price</p>
+            <p className="text-sm">
+              {formatDistanceToNow(lastUpdated, { addSuffix: true })}
+            </p>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+interface MutualFundCardProps {
+  id: string;
+  ticker: string;
+  name: string;
+  nav: number;
+  lastUpdated: Date;
+  onDelete?: (id: string) => void;
+}
+
+export function MutualFundCard({
+  id,
+  ticker,
+  name,
+  nav,
+  lastUpdated,
+  onDelete,
+}: MutualFundCardProps) {
+  const handleDeleteConfirm = () => {
+    onDelete?.(id);
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center justify-between text-xl">
+          <span>{ticker}</span>
+          {onDelete && (
+            <div className="flex justify-end">
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Trash2 className="h-4 w-4 text-destructive cursor-pointer hover:text-destructive/80" />
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will permanently delete the recommendation for {ticker}.
+                      This action cannot be undone.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDeleteConfirm}>
+                      Delete
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
+          )}
+        </CardTitle>
+        <CardDescription>{name}</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="flex justify-between">
+          <div>
+            <p className="text-2xl font-bold">₹{nav.toFixed(2)}</p>
+            <p className="text-sm text-muted-foreground">Net Asset Value</p>
+          </div>
+          <div className="text-right">
+            <p className="text-sm text-muted-foreground">NAV updated</p>
             <p className="text-sm">
               {formatDistanceToNow(lastUpdated, { addSuffix: true })}
             </p>

@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RecommendationForm } from "@/components/forms/recommendation-form";
-import { StockCard } from "@/components/cards";
+import { StockCard, MutualFundCard } from "@/components/cards";
 import { MarketTicker } from "@/components/market-ticker";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TrendingUp, Building2 } from "lucide-react";
@@ -109,20 +109,37 @@ function RecommendationsGrid({ assetType, onDelete }: { assetType: string; onDel
 
   return (
     <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-      {filteredRecommendations.map((recommendation: any) => (
-        <StockCard
-          key={recommendation.id}
-          id={recommendation.id}
-          ticker={recommendation.ticker}
-          name={recommendation.name}
-          currentPrice={
-            prices?.[recommendation.ticker] || recommendation.recommended_price
-          }
-          previousPrice={recommendation.recommended_price}
-          lastUpdated={new Date(recommendation.recommended_at)}
-          onDelete={onDelete}
-        />
-      ))}
+      {filteredRecommendations.map((recommendation: any) => {
+        if (recommendation.asset_type === 'STOCK') {
+          return (
+            <StockCard
+              key={recommendation.id}
+              id={recommendation.id}
+              ticker={recommendation.ticker}
+              name={recommendation.name}
+              currentPrice={
+                prices?.[recommendation.ticker] || recommendation.recommended_price
+              }
+              previousPrice={recommendation.recommended_price}
+              lastUpdated={new Date(recommendation.recommended_at)}
+              onDelete={onDelete}
+            />
+          );
+        } else if (recommendation.asset_type === 'MUTUAL_FUND') {
+          return (
+            <MutualFundCard
+              key={recommendation.id}
+              id={recommendation.id}
+              ticker={recommendation.ticker}
+              name={recommendation.name}
+              nav={recommendation.recommended_price}
+              lastUpdated={new Date(recommendation.recommended_at)}
+              onDelete={onDelete}
+            />
+          );
+        }
+        return null;
+      })}
     </div>
   );
 }
@@ -267,7 +284,7 @@ export default function DashboardPage() {
             {isAdmin && (
               <Dialog open={isRecModalOpen} onOpenChange={setIsRecModalOpen}>
                 <DialogTrigger asChild>
-                  <Button>
+                   <Button>
                     <Plus className="mr-2 h-4 w-4" />
                     Add
                   </Button>
@@ -285,16 +302,24 @@ export default function DashboardPage() {
 
         {/* Tabs for Stocks and Mutual Funds */}
         <Tabs defaultValue="stocks" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="stocks" className="flex items-center gap-2">
-              <TrendingUp className="h-4 w-4" />
-              <span className="hidden sm:inline">Stocks</span>
-              <span className="sm:hidden">Stocks</span>
+          <TabsList className="grid w-full grid-cols-2 bg-white dark:bg-gray-950 border">
+            <TabsTrigger
+              value="stocks"
+              className="flex items-center gap-2 relative data-[state=active]:border-2 data-[state=active]:border-blue-400 data-[state=active]:shadow-[0_0_15px_rgba(59,130,246,0.5)] data-[state=active]:bg-blue-50 data-[state=active]:dark:bg-blue-950/20 transition-all duration-300 overflow-hidden"
+            >
+              <div className="absolute inset-0 rounded-md bg-gradient-to-r from-blue-400/30 to-blue-500/30 opacity-0 data-[state=active]:opacity-100 transition-opacity duration-300"></div>
+              <TrendingUp className="h-4 w-4 data-[state=active]:text-blue-600 text-slate-600 dark:text-slate-400 relative z-10" />
+              <span className="hidden sm:inline font-medium relative z-10">Stocks</span>
+              <span className="sm:hidden font-medium relative z-10">Stocks</span>
             </TabsTrigger>
-            <TabsTrigger value="mutual-funds" className="flex items-center gap-2">
-              <Building2 className="h-4 w-4" />
-              <span className="hidden sm:inline">Mutual Funds</span>
-              <span className="sm:hidden">Funds</span>
+            <TabsTrigger
+              value="mutual-funds"
+              className="flex items-center gap-2 relative data-[state=active]:border-2 data-[state=active]:border-green-400 data-[state=active]:shadow-[0_0_15px_rgba(34,197,94,0.5)] data-[state=active]:bg-green-50 data-[state=active]:dark:bg-green-950/20 transition-all duration-300 overflow-hidden"
+            >
+              <div className="absolute inset-0 rounded-md bg-gradient-to-r from-green-400/30 to-green-500/30 opacity-0 data-[state=active]:opacity-100 transition-opacity duration-300"></div>
+              <Building2 className="h-4 w-4 data-[state=active]:text-green-600 text-slate-600 dark:text-slate-400 relative z-10" />
+              <span className="hidden sm:inline font-medium relative z-10">Mutual Funds</span>
+              <span className="sm:hidden font-medium relative z-10">Funds</span>
             </TabsTrigger>
           </TabsList>
 

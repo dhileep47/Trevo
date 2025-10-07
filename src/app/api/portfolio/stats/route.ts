@@ -13,10 +13,21 @@ export async function GET() {
 
   console.log(`Fetching portfolio stats for user: ${userId}`);
 
-  // Fetch portfolio items
+  // Fetch portfolio items with proper column mapping
   const { data: items, error } = await supabase
     .from("portfolio_items")
-    .select("*")
+    .select(`
+      id,
+      user_id,
+      ticker,
+      name,
+      asset_type,
+      buy_date,
+      buy_price,
+      quantity,
+      notes,
+      created_at
+    `)
     .eq("user_id", userId);
 
   if (error) {
@@ -36,6 +47,21 @@ export async function GET() {
   }
 
   console.log(`Found ${items.length} portfolio items`);
+
+  // Map database snake_case to TypeScript camelCase
+  const mappedItems = items.map(item => ({
+    id: item.id,
+    userId: item.user_id,
+    ticker: item.ticker,
+    name: item.name,
+    assetType: item.asset_type,
+    buyDate: item.buy_date,
+    buyPrice: Number(item.buy_price),
+    quantity: Number(item.quantity),
+    notes: item.notes,
+    createdAt: item.created_at,
+    asset_type: item.asset_type, // Keep both for UI compatibility
+  }));
 
   // Fetch suggestions for these portfolio items
   const itemIds = items.map(item => item.id);
@@ -62,36 +88,49 @@ export async function GET() {
     suggestionList.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   });
 
-  // Attach suggestions to items
-  const itemsWithSuggestions = items.map(item => ({
+  // Attach suggestions to mapped items
+  const mappedItemsWithSuggestions = mappedItems.map(item => ({
     ...item,
     suggestions: suggestionsByItem[item.id] || [],
   }));
 
-  // Helper function to fetch prices for multiple symbols
-  const getPrices = async (symbols: string[]) => {
+  // Helper function to fetch prices for multiple symbols with better error handling
+  const getPrices = async (symbols: string[]): Promise<Record<string, StockPrice>> => {
     const prices: Record<string, StockPrice> = {};
-    await Promise.all(
-      symbols.map(async (symbol) => {
-        try {
-          const price = await getStockPrice(symbol);
-          prices[symbol] = price;
-        } catch (error) {
-          console.error(`Failed to fetch price for ${symbol}:`, error);
-        }
-      })
-    );
+
+    // Fetch prices individually to avoid one failure affecting others
+    for (const symbol of symbols) {
+      try {
+        const price = await getStockPrice(symbol);
+        prices[symbol] = price;
+        console.log(`Successfully fetched price for ${symbol}: ${price.price}`);
+      } catch (error) {
+        console.error(`Failed to fetch price for ${symbol}:`, error);
+        // Create a fallback price entry indicating failure
+        prices[symbol] = {
+          symbol: symbol,
+          price: 0, // Will trigger fallback to buyPrice in calculatePortfolioStats
+          currency: 'INR',
+          lastUpdated: new Date().toISOString(),
+          marketState: 'FAILED'
+        };
+      }
+    }
+
     return prices;
   };
 
   // Calculate portfolio statistics
-  const stats = await calculatePortfolioStats(items, getPrices);
+  console.log(`Calculating stats for ${mappedItems.length} items`);
+  const stats = await calculatePortfolioStats(mappedItems, getPrices);
+
+  console.log(`Calculated stats:`, JSON.stringify(stats, null, 2));
 
   // Return stats with suggestions attached to items
   return NextResponse.json({
     ...stats,
     items: stats.items.map(item => {
-      const originalItem = itemsWithSuggestions.find(i => i.id === item.id);
+      const originalItem = mappedItemsWithSuggestions.find(i => i.id === item.id);
       return {
         ...item,
         suggestions: originalItem?.suggestions || [],
