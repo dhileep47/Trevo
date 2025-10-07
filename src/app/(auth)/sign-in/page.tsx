@@ -15,6 +15,12 @@ export default function SignInPage() {
           <p className="text-gray-600 dark:text-gray-400 text-lg">
             Sign in to your investment portfolio
           </p>
+          <div className="mt-4 text-sm text-gray-500 dark:text-gray-400">
+            Don't have an account?{" "}
+            <a href="/sign-up" className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium underline">
+              Create one here
+            </a>
+          </div>
         </div>
         <div className="glass-card rounded-3xl p-8 max-w-md mx-auto">
           <SignIn
@@ -24,13 +30,13 @@ export default function SignInPage() {
                 card: 'shadow-none bg-transparent',
                 headerTitle: 'hidden',
                 headerSubtitle: 'hidden',
-                socialButtonsBlockButton: 'btn-secondary h-12 text-base font-medium border-gray-200 dark:border-gray-700',
-                dividerLine: 'bg-gray-200 dark:bg-gray-700',
-                dividerText: 'text-gray-500 dark:text-gray-400 bg-transparent',
+                formButtonSocial: 'hidden', // Hide all social buttons
+                dividerLine: 'bg-gray-200 dark:bg-gray-700 hidden',
+                dividerText: 'text-gray-500 dark:text-gray-400 bg-transparent hidden',
                 formFieldInput: 'h-12 text-base border-gray-200 dark:border-gray-700 focus:border-blue-500 dark:focus:border-blue-400 bg-white dark:bg-gray-800',
                 formFieldLabel: 'text-gray-700 dark:text-gray-300 font-medium',
-                footerActionText: 'text-gray-600 dark:text-gray-400',
-                footerActionLink: 'text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium',
+                footerActionText: 'hidden',
+                footerActionLink: 'hidden',
               }
             }}
           />
