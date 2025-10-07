@@ -44,6 +44,7 @@ CREATE TABLE portfolio_items (
   id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
   user_id TEXT NOT NULL, -- Clerk user_id
   ticker TEXT NOT NULL,
+  name TEXT, -- Stock company name for display (newly added)
   asset_type TEXT NOT NULL DEFAULT 'STOCK' CHECK (asset_type IN ('STOCK', 'MUTUAL_FUND')),
   buy_date DATE NOT NULL,
   buy_price DECIMAL NOT NULL,
@@ -176,5 +177,12 @@ CREATE INDEX idx_users_role ON users(role);
 -- =====================
 -- Example admin user (replace with actual Clerk user_id + email)
 -- =====================
-INSERT INTO users (id, email, role) 
+INSERT INTO users (id, email, role)
 VALUES ('user_admin_0001', 'admin@example.com', 'ADMIN');
+
+-- =====================
+-- Migration: Add name column to portfolio_items (if upgrading existing database)
+-- Run this separately if you have existing data:
+-- ALTER TABLE portfolio_items ADD COLUMN IF NOT EXISTS name TEXT;
+-- UPDATE portfolio_items SET name = ticker WHERE name IS NULL;
+-- =====================

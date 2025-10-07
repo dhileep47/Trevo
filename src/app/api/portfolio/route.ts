@@ -32,13 +32,30 @@ export async function POST(req: Request) {
   }
 
   const body = await req.json();
-  const { ticker, assetType = "STOCK", buyDate, buyPrice, quantity, notes } = body;
+  const { ticker, name, assetType = "STOCK", buyDate, buyPrice, quantity, notes } = body;
+
+  // Validate required fields
+  if (!ticker || !buyDate || !buyPrice || !quantity) {
+    return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
+  }
+
+  console.log("Inserting portfolio item:", {
+    user_id: userId,
+    ticker,
+    name,
+    asset_type: assetType,
+    buy_date: buyDate,
+    buy_price: buyPrice,
+    quantity,
+    notes,
+  });
 
   const { data, error } = await supabase
     .from("portfolio_items")
     .insert({
       user_id: userId,
       ticker,
+      name, // Stock display name
       asset_type: assetType,
       buy_date: buyDate,
       buy_price: buyPrice,
@@ -49,8 +66,14 @@ export async function POST(req: Request) {
     .single();
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error("Database error inserting portfolio item:", error);
+    return NextResponse.json({
+      error: error.message,
+      details: error.details,
+      hint: error.hint
+    }, { status: 500 });
   }
 
+  console.log("Successfully inserted portfolio item:", data);
   return NextResponse.json(data);
 }

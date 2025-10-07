@@ -11,6 +11,8 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  console.log(`Fetching portfolio stats for user: ${userId}`);
+
   // Fetch portfolio items
   const { data: items, error } = await supabase
     .from("portfolio_items")
@@ -18,10 +20,12 @@ export async function GET() {
     .eq("user_id", userId);
 
   if (error) {
+    console.error("Error fetching portfolio items:", error);
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
   if (!items || items.length === 0) {
+    console.log("No portfolio items found");
     return NextResponse.json({
       totalValue: 0,
       totalCost: 0,
@@ -30,6 +34,8 @@ export async function GET() {
       items: [],
     });
   }
+
+  console.log(`Found ${items.length} portfolio items`);
 
   // Fetch suggestions for these portfolio items
   const itemIds = items.map(item => item.id);

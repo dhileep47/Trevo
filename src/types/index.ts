@@ -18,6 +18,7 @@ export interface PortfolioItem {
   id: string;
   userId: string;
   ticker: string;
+  name: string; // Stock company name for UI display
   buyDate: string;
   buyPrice: number;
   quantity: number;
@@ -40,8 +41,26 @@ export interface Suggestion {
 
 export interface StockPrice {
   symbol: string;
+  fullSymbol?: string;
   price: number;
+  previousClose?: number;
+  currency?: string;
   lastUpdated: string;
+  volume?: number;
+  marketState?: string;
+}
+
+export interface StockSuggestion {
+  symbol: string;
+  name: string;
+  type: string;
+}
+
+export interface StockSearchResult {
+  symbol: string;
+  name: string;
+  exchange: string;
+  type: string;
 }
 
 export interface MarketIndex {

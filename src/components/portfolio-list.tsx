@@ -20,7 +20,7 @@ export function PortfolioList({
     },
   });
 
-  const { data: stats } = useQuery({
+  const { data: stats, refetch: refetchStats } = useQuery({
     queryKey: ["portfolioStats", portfolio],
     queryFn: async () => {
       const response = await fetch("/api/portfolio/stats");
@@ -30,7 +30,14 @@ export function PortfolioList({
       return response.json();
     },
     enabled: !!portfolio,
+    refetchInterval: 5 * 60 * 1000, // Auto-refresh every 5 minutes
+    staleTime: 2 * 60 * 1000, // Consider data stale after 2 minutes
   });
+
+  // Add manual refresh function
+  const refreshPrices = () => {
+    refetchStats();
+  };
 
   const stocks = stats?.items?.filter((item: any) => item.asset_type === "STOCK") || [];
   const mutualFunds = stats?.items?.filter((item: any) => item.asset_type === "MUTUAL_FUND") || [];

@@ -18,7 +18,7 @@ export function RecommendationsList({ onDelete }: { onDelete?: (id: string) => v
   });
 
   const { data: prices } = useQuery({
-    queryKey: ["prices", recommendations?.map((r) => r.ticker)],
+    queryKey: ["recommendation-prices", recommendations?.map((r) => r.ticker)],
     queryFn: async (): Promise<Record<string, number>> => {
       if (!recommendations) return {};
 
@@ -32,8 +32,8 @@ export function RecommendationsList({ onDelete }: { onDelete?: (id: string) => v
           try {
             const response = await fetch(`/api/stock-price?symbol=${ticker}`);
             if (response.ok) {
-              const data = await response.json();
-              prices[ticker] = data.price;
+              const priceData = await response.json();
+              prices[ticker] = priceData.price;
             }
           } catch (error) {
             console.error(`Failed to fetch price for ${ticker}:`, error);
@@ -44,6 +44,8 @@ export function RecommendationsList({ onDelete }: { onDelete?: (id: string) => v
       return prices;
     },
     enabled: !!recommendations,
+    refetchInterval: 5 * 60 * 1000, // Auto-refresh every 5 minutes
+    staleTime: 2 * 60 * 1000, // Consider data stale after 2 minutes
   });
 
   if (isLoading) {

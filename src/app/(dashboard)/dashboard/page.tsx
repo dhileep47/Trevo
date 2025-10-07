@@ -12,10 +12,120 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RecommendationForm } from "@/components/forms/recommendation-form";
-import { RecommendationsList } from "@/components/recommendations-list";
+import { StockCard } from "@/components/cards";
 import { MarketTicker } from "@/components/market-ticker";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { TrendingUp, Building2 } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+
+// RecommendationsGrid component for full-screen display
+function RecommendationsGrid({ assetType, onDelete }: { assetType: string; onDelete?: (id: string) => void }) {
+  const { data: prices } = useQuery({
+    queryKey: ["recommendation-prices", assetType],
+    queryFn: async (): Promise<Record<string, number>> => {
+      const response = await fetch("/api/recommendations");
+      if (!response.ok) throw new Error("Failed to fetch recommendations");
+
+      const recommendations = await response.json();
+      const filteredRecommendations = recommendations?.filter((r: any) => r.asset_type === assetType) || [];
+      const uniqueTickers = [...new Set(filteredRecommendations.map((r: any) => r.ticker))];
+
+      const prices: Record<string, number> = {};
+      await Promise.all(
+        uniqueTickers.map(async (ticker) => {
+            try {
+              const priceResponse = await fetch(`/api/stock-price?symbol=${ticker as string}`);
+              if (priceResponse.ok) {
+                const priceData = await priceResponse.json();
+                prices[ticker as string] = priceData.price;
+              }
+            } catch (error) {
+              console.error(`Failed to fetch price for ${ticker as string}:`, error);
+            }
+        })
+      );
+      return prices;
+    },
+    refetchInterval: 5 * 60 * 1000,
+    staleTime: 2 * 60 * 1000,
+  });
+
+  const { data: recommendations, isLoading } = useQuery({
+    queryKey: ["recommendations"],
+    queryFn: async () => {
+      const response = await fetch("/api/recommendations");
+      if (!response.ok) {
+        throw new Error("Failed to fetch recommendations");
+      }
+      return response.json();
+    },
+  });
+
+  const filteredRecommendations = recommendations?.filter((r: any) => r.asset_type === assetType) || [];
+
+  if (isLoading) {
+    return (
+      <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+        {Array.from({ length: 8 }).map((_, i) => (
+          <Card key={i} className="bg-white dark:bg-gray-950">
+            <CardContent className="p-4">
+              <div className="space-y-4">
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 bg-gray-300 rounded-full animate-pulse" />
+                  <div className="h-4 bg-gray-200 rounded w-20 animate-pulse" />
+                </div>
+                <div className="space-y-2">
+                  <div className="h-6 bg-gray-200 rounded animate-pulse" />
+                  <div className="h-4 bg-gray-200 rounded w-24 animate-pulse" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    );
+  }
+
+  if (filteredRecommendations.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center py-16 text-center">
+        <div className="w-16 h-16 mx-auto rounded-full bg-gradient-to-br from-gray-500 to-gray-600 flex items-center justify-center mb-4">
+          <TrendingUp className="w-8 h-8 text-white" />
+        </div>
+        <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+          No {assetType === 'STOCK' ? 'Stock' : 'Mutual Fund'} Recommendations
+        </h3>
+        <p className="text-gray-500 dark:text-gray-400 max-w-sm">
+          {assetType === 'STOCK'
+            ? 'Stock recommendations will appear here when added by administrators.'
+            : 'Mutual fund recommendations will appear here when added by administrators.'
+          }
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+      {filteredRecommendations.map((recommendation: any) => (
+        <StockCard
+          key={recommendation.id}
+          id={recommendation.id}
+          ticker={recommendation.ticker}
+          name={recommendation.name}
+          currentPrice={
+            prices?.[recommendation.ticker] || recommendation.recommended_price
+          }
+          previousPrice={recommendation.recommended_price}
+          lastUpdated={new Date(recommendation.recommended_at)}
+          onDelete={onDelete}
+        />
+      ))}
+    </div>
+  );
+}
 
 export default function DashboardPage() {
   const { isAdmin } = useIsAdmin();
@@ -91,7 +201,7 @@ export default function DashboardPage() {
 
       {/* SaaS-Style Header */}
       <div className="relative"></div>
-      <div className="hidden lg:grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      {/* <div className="hidden lg:grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
@@ -147,7 +257,7 @@ export default function DashboardPage() {
             <p className="text-xs text-muted-foreground">in the last 30 days</p>
           </CardContent>
         </Card>
-      </div>
+      </div> */}
 
       <div className="space-y-4">
         <div className="flex items-center justify-between">
@@ -173,7 +283,35 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <RecommendationsList onDelete={isAdmin ? deleteRecommendation : undefined} />
+        {/* Tabs for Stocks and Mutual Funds */}
+        <Tabs defaultValue="stocks" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="stocks" className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4" />
+              <span className="hidden sm:inline">Stocks</span>
+              <span className="sm:hidden">Stocks</span>
+            </TabsTrigger>
+            <TabsTrigger value="mutual-funds" className="flex items-center gap-2">
+              <Building2 className="h-4 w-4" />
+              <span className="hidden sm:inline">Mutual Funds</span>
+              <span className="sm:hidden">Funds</span>
+            </TabsTrigger>
+          </TabsList>
+
+          <div className="mt-6">
+            <TabsContent value="stocks" className="space-y-4">
+              <RecommendationsGrid
+                assetType="STOCK"
+                onDelete={isAdmin ? deleteRecommendation : undefined} />
+            </TabsContent>
+
+            <TabsContent value="mutual-funds" className="space-y-4">
+              <RecommendationsGrid
+                assetType="MUTUAL_FUND"
+                onDelete={isAdmin ? deleteRecommendation : undefined} />
+            </TabsContent>
+          </div>
+        </Tabs>
       </div>
 
       {/* Mobile floating button for adding recommendations */}

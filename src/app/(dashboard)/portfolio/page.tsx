@@ -98,7 +98,9 @@ export default function PortfolioPage() {
                   <DialogTitle>Add New Investment</DialogTitle>
                 </DialogHeader>
                 <InvestmentForm
-                  onSubmit={(data) => addInvestmentMutation.mutate(data)}
+                  onSubmit={async (data) => {
+                    addInvestmentMutation.mutate(data);
+                  }}
                 />
               </DialogContent>
             </Dialog>
@@ -121,7 +123,9 @@ export default function PortfolioPage() {
               <DialogTitle>Add New Investment</DialogTitle>
             </DialogHeader>
             <InvestmentForm
-              onSubmit={(data) => addInvestmentMutation.mutate(data)}
+              onSubmit={async (data) => {
+                addInvestmentMutation.mutate(data);
+              }}
             />
           </DialogContent>
         </Dialog>
