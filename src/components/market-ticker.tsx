@@ -1,10 +1,48 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { MarketIndex } from "@/types";
 import { TrendingUp, TrendingDown, BarChart3, DollarSign, Activity } from "lucide-react";
 import { cn } from "@/lib/utils";
+import gsap from "gsap";
+
+// Custom hook for animated counting with GSAP (local version)
+function useAnimatedCounter(endValue: number, duration: number = 0.8) {
+  const [displayValue, setDisplayValue] = useState(endValue);
+  const animationRef = useRef<GSAPTween | null>(null);
+
+  useEffect(() => {
+    // Kill previous animation if it exists
+    if (animationRef.current) {
+      animationRef.current.kill();
+    }
+
+    // Create new animation
+    const startValue = displayValue;
+    const obj = { value: startValue };
+
+    animationRef.current = gsap.to(obj, {
+      value: endValue,
+      duration: duration,
+      ease: "power2.out",
+      onUpdate: () => {
+        setDisplayValue(Math.round(obj.value * 100) / 100);
+      },
+      onComplete: () => {
+        setDisplayValue(endValue);
+      }
+    });
+
+    return () => {
+      if (animationRef.current) {
+        animationRef.current.kill();
+      }
+    };
+  }, [endValue, duration]);
+
+  return displayValue;
+}
 
 interface MarketTickerProps {
   className?: string;
@@ -34,6 +72,19 @@ export function MarketTicker({ className }: MarketTickerProps) {
     }
   }, [indices, isHovered]);
 
+  // Calculate market data (safe to do even if indices is null)
+  const totalMarketValue = indices?.reduce((sum: number, index: MarketIndex) => sum + index.price, 0) ?? 0;
+  const avgChangePercent = indices ? indices.reduce((sum: number, index: MarketIndex) => sum + index.changePercent, 0) / indices.length : 0;
+
+  // Animated counters for market data - called before any early returns
+  const animatedTotalValue = useAnimatedCounter(totalMarketValue, 0.8);
+  const animatedChangePercent = useAnimatedCounter(avgChangePercent, 0.8);
+
+  if (!indices) return null;
+
+  const marketStatus = avgChangePercent >= 0 ? 'Bullish' : 'Bearish';
+
+  // Show loading state while data is fetching
   if (isLoading) {
     return (
       <div className={cn("sticky top-0 z-50 bg-card border-b p-3", className)}>
@@ -65,12 +116,6 @@ export function MarketTicker({ className }: MarketTickerProps) {
       </div>
     );
   }
-
-  if (!indices) return null;
-
-  const totalMarketValue = indices.reduce((sum: number, index: MarketIndex) => sum + index.price, 0);
-  const avgChangePercent = indices.reduce((sum: number, index: MarketIndex) => sum + index.changePercent, 0) / indices.length;
-  const marketStatus = avgChangePercent >= 0 ? 'Bullish' : 'Bearish';
 
   return (
     <div
@@ -109,7 +154,7 @@ export function MarketTicker({ className }: MarketTickerProps) {
             <div className="flex items-center gap-2">
               <DollarSign className="h-3 w-3 text-muted-foreground" />
               <span className="font-medium text-gray-900 dark:text-white">
-                {totalMarketValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                {animatedTotalValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
               </span>
             </div>
             <div className="text-xs text-muted-foreground">

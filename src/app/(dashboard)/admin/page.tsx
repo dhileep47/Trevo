@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useIsAdmin } from "@/hooks/use-role";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,12 +15,35 @@ import {
   Target,
   ArrowUpRight,
   ArrowDownRight,
+  ChevronDown,
+  ChevronRight,
+  MessageSquarePlus,
+  Loader2,
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Input } from "@/components/ui/input";
 
 export default function AdminPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const { isAdmin, isLoading: isLoadingRole } = useIsAdmin();
+  const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
+  const [isSuggestionModalOpen, setIsSuggestionModalOpen] = useState(false);
+  const [selectedPortfolioItemId, setSelectedPortfolioItemId] = useState<string>("");
 
   // Redirect non-admin users
   useEffect(() => {
@@ -82,6 +105,54 @@ export default function AdminPage() {
       userSum + (item.currentPrice * item.quantity), 0) || 0);
   }, 0) || 0;
 
+  // Toggle row expansion
+  const toggleRowExpansion = (userId: string) => {
+    const newExpandedRows = new Set(expandedRows);
+    if (newExpandedRows.has(userId)) {
+      newExpandedRows.delete(userId);
+    } else {
+      newExpandedRows.add(userId);
+    }
+    setExpandedRows(newExpandedRows);
+  };
+
+  // Handle suggestion creation
+  const handleCreateSuggestion = (portfolioItemId: string) => {
+    setSelectedPortfolioItemId(portfolioItemId);
+    setIsSuggestionModalOpen(true);
+  };
+
+  // Handle suggestion form submission
+  const handleSubmitSuggestion = async (data: { suggestion: string; message: string }) => {
+    try {
+      const response = await fetch("/api/suggestions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          portfolioItemId: selectedPortfolioItemId,
+          suggestion: data.suggestion,
+          message: data.message,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to add suggestion");
+      }
+
+      // Invalidate queries to refresh data
+      queryClient.invalidateQueries({ queryKey: ["allPortfolios"] });
+
+      setIsSuggestionModalOpen(false);
+      setSelectedPortfolioItemId("");
+    } catch (error) {
+      console.error("Error adding suggestion:", error);
+      throw error;
+    }
+  };
+
   return (
     <div className="space-y-8">
       {/* SaaS-Style Admin Header */}
@@ -110,115 +181,7 @@ export default function AdminPage() {
         </div>
       </div>
 
-      {/* Key Metrics Grid - Hidden on mobile for focused UX */}
-      <div className="hidden md:grid gap-6 md:grid-cols-2 lg:grid-cols-4 mb-8">
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total Users
-            </CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalUsers}</div>
-            <p className="text-xs text-muted-foreground">
-              Active investors
-            </p>
-          </CardContent>
-        </Card>
 
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Portfolio Value
-            </CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">₹{totalValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}</div>
-            <p className="text-xs text-muted-foreground">
-              Total assets under management
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Investments
-            </CardTitle>
-            <Target className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalInvestments}</div>
-            <div className="flex items-center space-x-4 text-xs text-muted-foreground">
-              <span className="flex items-center">
-                <TrendingUp className="mr-1 h-3 w-3" />
-                {totalStocks} stocks
-              </span>
-              <span className="flex items-center">
-                <Building2 className="mr-1 h-3 w-3" />
-                {totalMutualFunds} MF
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Recommendations
-            </CardTitle>
-            <Target className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{totalRecommendations}</div>
-            <div className="flex items-center space-x-4 text-xs text-muted-foreground">
-              <span className="flex items-center">
-                <TrendingUp className="mr-1 h-3 w-3" />
-                {stockRecommendations} stock
-              </span>
-              <span className="flex items-center">
-                <Building2 className="mr-1 h-3 w-3" />
-                {mfRecommendations} MF
-              </span>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Asset Type Breakdown */}
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <TrendingUp className="h-5 w-5 text-blue-600" />
-              <span>Stock Investments</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="text-3xl font-bold text-blue-600">{totalStocks}</div>
-            <p className="text-sm text-muted-foreground">
-              Total stock positions across all portfolios
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Building2 className="h-5 w-5 text-green-600" />
-              <span>Mutual Funds</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="text-3xl font-bold text-green-600">{totalMutualFunds}</div>
-            <p className="text-sm text-muted-foreground">
-              Total mutual fund positions across all portfolios
-            </p>
-          </CardContent>
-        </Card>
-      </div>
 
       {/* User Management Section - Mobile-First Design */}
       <div className="md:hidden space-y-6">
@@ -307,79 +270,268 @@ export default function AdminPage() {
         )}
       </div>
 
-      {/* Desktop User Management */}
-      <Card className="hidden md:block">
-        <CardHeader>
-          <CardTitle className="text-xl font-semibold">User Portfolio Management</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Monitor and manage all user portfolios from a central dashboard
-          </p>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
+      {/* User Portfolio Management Data Table - Mobile Responsive */}
+      <div className="block space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-xl font-semibold">User Portfolio Management</h2>
+            <p className="text-sm text-muted-foreground">
+              High-performance monitoring and management dashboard
+            </p>
+          </div>
+          <div className="flex items-center space-x-2 text-xs text-muted-foreground">
+            <span>Sort by headers • Filter available</span>
+          </div>
+        </div>
+
+        <Card>
+          <CardContent className="p-0">
             {portfolios?.length === 0 ? (
-              <div className="text-center py-8">
-                <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <p className="text-muted-foreground">No user portfolios yet</p>
+              <div className="text-center py-12">
+                <Users className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+                <p className="text-lg text-muted-foreground mb-2">No User Portfolios Yet</p>
+                <p className="text-sm text-muted-foreground">Users will appear here when they start investing</p>
               </div>
             ) : (
-              <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-                {portfolios?.map((userPortfolio: any) => (
-                  <Card key={userPortfolio.userId} className="hover:shadow-md transition-shadow">
-                    <CardHeader className="pb-3">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-3">
-                          <Avatar className="h-10 w-10">
-                            <AvatarImage src="" />
-                            <AvatarFallback>
-                              {userPortfolio.userEmail?.charAt(0).toUpperCase() || "U"}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <p className="font-medium">{userPortfolio.userEmail}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {userPortfolio.items?.length || 0} investments
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <div className="flex justify-between items-center">
-                        <span className="text-sm text-muted-foreground">Total Value</span>
-                        <span className="font-semibold">
-                          ₹{(userPortfolio.items?.reduce((sum: number, item: any) =>
-                            sum + (item.currentPrice * item.quantity), 0) || 0).toLocaleString('en-IN')}
-                        </span>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-sm text-muted-foreground">Stocks</span>
-                        <span className="text-sm">
-                          {userPortfolio.items?.filter((item: any) => item.asset_type === "STOCK").length || 0}
-                        </span>
-                      </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-sm text-muted-foreground">Mutual Funds</span>
-                        <span className="text-sm">
-                          {userPortfolio.items?.filter((item: any) => item.asset_type === "MUTUAL_FUND").length || 0}
-                        </span>
-                      </div>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-full"
-                        onClick={() => router.push(`/admin/user/${userPortfolio.userId}`)}
-                      >
-                        View Details
-                      </Button>
-                    </CardContent>
-                  </Card>
-                ))}
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-muted/30">
+                    <tr className="border-b border-border">
+                      <th className="text-left p-4 font-semibold text-xs uppercase tracking-wider">
+                        User/Email - Portfolio Items
+                      </th>
+                      <th className="text-right p-4 font-semibold cursor-pointer hover:bg-muted/30 transition-colors text-xs uppercase tracking-wider">
+                        Current Value
+                      </th>
+                      <th className="text-right p-4 font-semibold cursor-pointer hover:bg-muted/30 transition-colors text-xs uppercase tracking-wider">
+                        Avg. Buy Price
+                      </th>
+                      <th className="text-right p-4 font-semibold cursor-pointer hover:bg-muted/30 transition-colors text-xs uppercase tracking-wider">
+                        Qty
+                      </th>
+                      <th className="text-center p-4 font-semibold text-xs uppercase tracking-wider">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {portfolios?.map((userPortfolio: any) => {
+                      const isExpanded = expandedRows.has(userPortfolio.userId);
+                      const portfolioValue = userPortfolio.items?.reduce((sum: number, item: any) =>
+                        sum + (item.currentPrice * item.quantity), 0) || 0;
+
+                      const totalCost = userPortfolio.items?.reduce((sum: number, item: any) =>
+                        sum + (item.buyPrice * item.quantity), 0) || 0;
+
+                      const totalReturn = portfolioValue - totalCost;
+                      const returnPercentage = totalCost > 0 ? (totalReturn / totalCost) * 100 : 0;
+
+                      return (
+                        <React.Fragment key={userPortfolio.userId}>
+                          {/* Master Row */}
+                          <tr
+                            key={userPortfolio.userId}
+                            className="border-b hover:bg-muted/30 transition-colors cursor-pointer"
+                            onClick={() => toggleRowExpansion(userPortfolio.userId)}
+                          >
+                            <td className="p-4">
+                              <div className="flex items-center space-x-3">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="p-0 h-4 w-4"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleRowExpansion(userPortfolio.userId);
+                                  }}
+                                >
+                                  {isExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
+                                </Button>
+                                <Avatar className="h-8 w-8">
+                                  <AvatarImage src="" />
+                                  <AvatarFallback className="text-xs">
+                                    {userPortfolio.userEmail?.charAt(0).toUpperCase() || "U"}
+                                  </AvatarFallback>
+                                </Avatar>
+                                <div>
+                                  <div className="font-medium text-sm">{userPortfolio.userEmail}</div>
+                                  <div className="text-xs text-muted-foreground">
+                                    {userPortfolio.items?.length || 0} investments • Total: ₹{portfolioValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })} • <span className={`text-base font-semibold ${totalReturn >= 0 ? 'text-green-400' : 'text-red-400'}`}>{totalReturn >= 0 ? '+' : ''}{returnPercentage.toFixed(1)}%</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="p-4 text-right">
+                              <div className="font-semibold">
+                                ₹{portfolioValue.toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                              </div>
+                            </td>
+                            <td className="p-4 text-right">
+                              <div className="font-semibold">
+                                ₹{(totalCost / (userPortfolio.items?.length || 1)).toFixed(0)}
+                              </div>
+                            </td>
+                            <td className="p-4 text-right">
+                              <div className="font-semibold">{userPortfolio.items?.length || 0}</div>
+                            </td>
+                            <td className="p-4 text-center">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  router.push(`/admin/user/${userPortfolio.userId}`);
+                                }}
+                                className="text-xs"
+                              >
+                                <Target className="h-3 w-3 mr-1" />
+                                View Profile
+                              </Button>
+                            </td>
+                          </tr>
+
+                          {/* Detail Rows - Portfolio Items */}
+                          {isExpanded && userPortfolio.items?.map((item: any) => (
+                            <tr key={`detail-${item.id}`} className="bg-muted/10 border-b border-border/30 hover:bg-muted/20 transition-colors">
+                              <td className="p-4 pl-12">
+                                <div className="flex items-center space-x-3">
+                                  <div className={`w-3 h-3 rounded-full ${item.asset_type === 'STOCK' ? 'bg-blue-500' : 'bg-green-500'}`}></div>
+                                  <div>
+                                    <div className="font-medium text-sm">{item.ticker}</div>
+                                    <div className="text-xs text-muted-foreground">{item.name}</div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="p-4 text-right">
+                                <div className="font-semibold">
+                                  ₹{(item.currentPrice * item.quantity).toLocaleString('en-IN', { maximumFractionDigits: 0 })}
+                                </div>
+                                <div className="text-xs text-muted-foreground">
+                                  ₹{item.currentPrice?.toFixed(2)} each
+                                </div>
+                              </td>
+                              <td className="p-4 text-right">
+                                <div className="font-medium">
+                                  ₹{item.buyPrice?.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
+                                </div>
+                              </td>
+                              <td className="p-4 text-right">
+                                <div className="font-medium">{item.quantity}</div>
+                              </td>
+                              <td className="p-4 text-center">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleCreateSuggestion(item.id)}
+                                  className="text-xs"
+                                >
+                                  <MessageSquarePlus className="h-3 w-3 mr-1" />
+                                  Suggest
+                                </Button>
+                              </td>
+                            </tr>
+                          ))}
+                        </React.Fragment>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             )}
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Suggestion Modal */}
+      <Dialog open={isSuggestionModalOpen} onOpenChange={setIsSuggestionModalOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add Suggestion</DialogTitle>
+            <DialogDescription>
+              Add a suggestion for this portfolio item to help the user make better investment decisions.
+            </DialogDescription>
+          </DialogHeader>
+          <SuggestionForm
+            portfolioItemId={selectedPortfolioItemId}
+            onSubmit={handleSubmitSuggestion}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
+  );
+}
+
+// Inline Suggestion Form Component
+function SuggestionForm({ portfolioItemId, onSubmit }: { portfolioItemId: string; onSubmit: (data: { suggestion: string; message: string }) => Promise<void> }) {
+  const [suggestion, setSuggestion] = useState<"BUY" | "SELL" | "HOLD">("HOLD");
+  const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    try {
+      await onSubmit({ suggestion, message });
+      setSuggestion("HOLD");
+      setMessage("");
+    } catch (error) {
+      console.error("Form submission error:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          Suggestion Type
+        </label>
+        <Select value={suggestion} onValueChange={(value: "BUY" | "SELL" | "HOLD") => setSuggestion(value)}>
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="BUY">Buy - Strong recommendation to purchase</SelectItem>
+            <SelectItem value="SELL">Sell - Recommendation to liquidate position</SelectItem>
+            <SelectItem value="HOLD">Hold - Maintain current position</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+          Message (Optional)
+        </label>
+        <textarea
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          rows={3}
+          placeholder="Provide detailed reasoning for this suggestion..."
+          disabled={isSubmitting}
+        />
+      </div>
+
+      <div className="flex justify-end space-x-2">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            setSuggestion("HOLD");
+            setMessage("");
+          }}
+          disabled={isSubmitting}
+        >
+          Reset
+        </Button>
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {isSubmitting ? "Adding Suggestion..." : "Add Suggestion"}
+        </Button>
+      </div>
+    </form>
   );
 }

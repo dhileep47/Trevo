@@ -1,5 +1,44 @@
 import { formatDistanceToNow } from "date-fns";
 import { ArrowDownRight, ArrowUpRight, Info, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+
+// Custom hook for animated counting with GSAP
+function useAnimatedCounter(endValue: number, duration: number = 1) {
+  const [displayValue, setDisplayValue] = useState(endValue);
+  const animationRef = useRef<GSAPTween | null>(null);
+
+  useEffect(() => {
+    // Kill previous animation if it exists
+    if (animationRef.current) {
+      animationRef.current.kill();
+    }
+
+    // Create new animation
+    const startValue = displayValue;
+    const obj = { value: startValue };
+
+    animationRef.current = gsap.to(obj, {
+      value: endValue,
+      duration: duration,
+      ease: "power2.out",
+      onUpdate: () => {
+        setDisplayValue(Math.round(obj.value * 100) / 100);
+      },
+      onComplete: () => {
+        setDisplayValue(endValue);
+      }
+    });
+
+    return () => {
+      if (animationRef.current) {
+        animationRef.current.kill();
+      }
+    };
+  }, [endValue, duration]);
+
+  return displayValue;
+}
 import {
   Card,
   CardContent,
@@ -47,6 +86,11 @@ export function StockCard({
   const percentageChange = (priceChange / previousPrice) * 100;
   const isPositive = priceChange >= 0;
 
+  // Animated counter for premium feel
+  const animatedPrice = useAnimatedCounter(currentPrice);
+  const animatedChange = useAnimatedCounter(Math.abs(priceChange));
+  const animatedPercentage = useAnimatedCounter(Math.abs(percentageChange));
+
   const handleDeleteConfirm = () => {
     onDelete?.(id);
   };
@@ -75,18 +119,18 @@ export function StockCard({
                     <AlertDialogAction onClick={handleDeleteConfirm}>
                       Delete
                     </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </div>
-          )}
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
+            )}
         </CardTitle>
         <CardDescription>{name}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex justify-between">
           <div>
-            <p className="text-2xl font-bold">₹{currentPrice.toFixed(2)}</p>
+            <p className="text-2xl font-bold">₹{animatedPrice.toFixed(2)}</p>
             <p
               className={`flex items-center text-sm ${
                 isPositive ? "text-green-600" : "text-red-600"
@@ -97,8 +141,8 @@ export function StockCard({
               ) : (
                 <ArrowDownRight className="mr-1 h-4 w-4" />
               )}
-              {Math.abs(priceChange).toFixed(2)} (
-              {Math.abs(percentageChange).toFixed(2)}%)
+              {animatedChange.toFixed(2)} (
+              {animatedPercentage.toFixed(2)}%)
             </p>
           </div>
           <div className="text-right">
@@ -217,6 +261,12 @@ export function PortfolioItemCard({
   const isPositive = totalGain >= 0;
   const latestSuggestion = suggestions?.[0];
 
+  // Animated counters for premium feel in portfolio cards
+  const animatedTotalValue = useAnimatedCounter(totalValue);
+  const animatedTotalGain = useAnimatedCounter(Math.abs(totalGain));
+  const animatedPercentage = useAnimatedCounter(Math.abs(percentageGain));
+  const animatedAvgBuyPrice = useAnimatedCounter(buyPrice);
+
   const getSuggestionBg = (suggestion: string) => {
     switch (suggestion) {
       case "BUY":
@@ -294,7 +344,7 @@ export function PortfolioItemCard({
           <div className="flex justify-between">
             <div>
               <p className="text-sm text-muted-foreground">Current Value</p>
-              <p className="text-xl font-bold">₹{totalValue.toFixed(2)}</p>
+              <p className="text-xl font-bold">₹{animatedTotalValue.toFixed(2)}</p>
             </div>
             <div className="text-right">
               <p className="text-sm text-muted-foreground">Quantity</p>
@@ -314,13 +364,13 @@ export function PortfolioItemCard({
                 ) : (
                   <ArrowDownRight className="mr-1 h-4 w-4" />
                 )}
-                ₹{Math.abs(totalGain).toFixed(2)} (
-                {Math.abs(percentageGain).toFixed(2)}%)
+                ₹{animatedTotalGain.toFixed(2)} (
+                {animatedPercentage.toFixed(2)}%)
               </p>
             </div>
             <div className="text-right">
               <p className="text-sm text-muted-foreground">Avg. Buy Price</p>
-              <p className="text-lg">₹{buyPrice?.toFixed(2)}</p>
+              <p className="text-lg">₹{animatedAvgBuyPrice.toFixed(2)}</p>
             </div>
           </div>
         </div>
