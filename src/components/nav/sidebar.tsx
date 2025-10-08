@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, LineChart, Users } from "lucide-react";
+import { LayoutDashboard, LineChart, Users, Calculator } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { useIsAdmin } from "@/hooks/use-role";
@@ -22,6 +22,7 @@ export function Sidebar() {
   const routes: Route[] = [
     { icon: LayoutDashboard, href: "/dashboard", label: "Dashboard" },
     { icon: LineChart, href: "/portfolio", label: "Invest" },
+    { icon: Calculator, href: "/calculators", label: "Calculators" },
     { icon: Users, href: "/admin", label: "Admin", adminOnly: true },
     // { icon: Settings, href: "/settings", label: "Settings" },
   ];
@@ -76,6 +77,7 @@ export function MobileBottomNav() {
   const routes: Route[] = [
     { icon: LayoutDashboard, href: "/dashboard", label: "Dashboard" },
     { icon: LineChart, href: "/portfolio", label: "Invest" },
+    { icon: Calculator, href: "/calculators", label: "Calculators" },
     { icon: Users, href: "/admin", label: "Admin", adminOnly: true },
     // { icon: Settings, href: "/settings", label: "Settings" },
   ];
