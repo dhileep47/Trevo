@@ -2,7 +2,7 @@
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calculator } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { AnimatedCard as Card, CardContent } from "@/components/reactbits/Card";
 import MobileCalculatorView from "@/components/calculators/MobileCalculatorView";
 import InflationCalculator from "@/components/calculators/InflationCalculator";
 import SIPCalculator from "@/components/calculators/SIPCalculator";

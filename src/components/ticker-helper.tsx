@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { AnimatedButton as Button } from "@/components/reactbits/Button";
+import { AnimatedInput as Input } from "@/components/reactbits/Input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Search, HelpCircle, Copy, TrendingUp, X } from "lucide-react";
 import { searchIndianStocks } from "@/lib/stock-price";

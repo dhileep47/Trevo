@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, LineChart, Users, Calculator } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
+import { AnimatedButton as Button } from "@/components/reactbits/Button";
 import { useIsAdmin } from "@/hooks/use-role";
 import { motion } from "framer-motion";
 
@@ -41,9 +41,8 @@ export function Sidebar() {
             <Link key={route.href} href={route.href}>
               <Button
                 variant="ghost"
-                size="icon"
                 className={cn(
-                  "group relative w-full h-12 sidebar-button",
+                  "group relative w-full h-12 sidebar-button p-0",
                   isActive
                     ? "bg-sidebar-primary/10 text-sidebar-primary sidebar-active"
                     : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
@@ -52,7 +51,7 @@ export function Sidebar() {
                 <motion.div
                   whileHover={{ scale: 1.15, rotate: 5 }}
                   transition={{ type: "spring", stiffness: 300 }}
-                  className="flex items-center justify-center"
+                  className="flex items-center justify-center w-full h-full"
                 >
                   <Icon className="h-5 w-5" />
                 </motion.div>

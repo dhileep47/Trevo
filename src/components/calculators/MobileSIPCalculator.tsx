@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Target, Info } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { AnimatedInput as Input } from "@/components/reactbits/Input";
 import { Slider } from "@/components/ui/slider";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@radix-ui/react-separator";

@@ -4,8 +4,8 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useIsAdmin } from "@/hooks/use-role";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { AnimatedCard as Card, CardContent, CardHeader, CardTitle } from "@/components/reactbits/Card";
+import { AnimatedButton as Button } from "@/components/reactbits/Button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Users,
@@ -35,7 +35,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input";
+import { AnimatedInput as Input } from "@/components/reactbits/Input";
 
 export default function AdminPage() {
   const router = useRouter();

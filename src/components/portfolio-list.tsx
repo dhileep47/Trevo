@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { PortfolioItemCard } from "@/components/cards";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Button } from "@/components/ui/button";
+import { AnimatedButton as Button } from "@/components/reactbits/Button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { TrendingUp, Building2 } from "lucide-react";
 

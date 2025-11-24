@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { TrendingUp, Target } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { AnimatedButton as Button } from "@/components/reactbits/Button";
 import MobileInflationCalculator from "./MobileInflationCalculator";
 import MobileSIPCalculator from "./MobileSIPCalculator";
 
@@ -14,7 +14,7 @@ export default function MobileCalculatorView() {
       {/* Calculator Selector */}
       <div className="p-1 bg-muted rounded-lg flex">
         <Button
-          variant={activeCalculator === 'inflation' ? 'default' : 'ghost'}
+            variant={activeCalculator === 'inflation' ? 'primary' : 'ghost'}
           size="sm"
           className="flex-1"
           onClick={() => setActiveCalculator('inflation')}
@@ -23,7 +23,7 @@ export default function MobileCalculatorView() {
           Inflation
         </Button>
         <Button
-          variant={activeCalculator === 'sip' ? 'default' : 'ghost'}
+            variant={activeCalculator === 'sip' ? 'primary' : 'ghost'}
           size="sm"
           className="flex-1"
           onClick={() => setActiveCalculator('sip')}

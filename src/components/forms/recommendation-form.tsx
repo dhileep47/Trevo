@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Loader2, Search, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { AnimatedButton as Button } from "@/components/reactbits/Button";
 import {
   Form,
   FormControl,
@@ -14,7 +14,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { AnimatedInput as Input } from "@/components/reactbits/Input";
 import {
   Select,
   SelectContent,

@@ -10,13 +10,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { AnimatedButton as Button } from "@/components/reactbits/Button";
 import { Plus } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RecommendationForm } from "@/components/forms/recommendation-form";
 import { StockCard, MutualFundCard } from "@/components/cards";
 import { MarketTicker } from "@/components/market-ticker";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AnimatedCard as Card, CardContent, CardHeader, CardTitle } from "@/components/reactbits/Card";
 import { TrendingUp, Building2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 

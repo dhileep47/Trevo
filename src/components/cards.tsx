@@ -40,12 +40,12 @@ function useAnimatedCounter(endValue: number, duration: number = 1) {
   return displayValue;
 }
 import {
-  Card,
+  AnimatedCard as Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
+} from "@/components/reactbits/Card";
 import {
   Popover,
   PopoverContent,

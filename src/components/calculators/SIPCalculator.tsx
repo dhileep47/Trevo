@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import { Calculator, TrendingUp, DollarSign, PieChart, Target, Info } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { AnimatedCard as Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/reactbits/Card";
+import { AnimatedInput as Input } from "@/components/reactbits/Input";
 import { Slider } from "@/components/ui/slider";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@radix-ui/react-separator";
